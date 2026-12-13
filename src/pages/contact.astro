@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import ListRow from '../components/ListRow.astro';
+import CopyButton from '../components/CopyButton.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config';
+
+const iconFor: Record<string, string> = { X: 'x', GitHub: 'github', LinkedIn: 'linkedin' };
+---
+
+<Base title="Contact" description={`How to get in touch with ${SITE.name}.`}>
+  <div class="page-head">
+    <h1>Contact</h1>
+    <p class="lede">Send me a few lines about what you're working on or thinking about. I read everything.</p>
+  </div>
+
+  <div class="mail-row">
+    <a class="u mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    <CopyButton text={SITE.email} />
+  </div>
+  <p class="muted local" id="local-time" data-tz={SITE.timeZone} data-place={SITE.place}></p>
+
+  <SectionHeader label="Elsewhere" />
+  {
+    SITE.social.map((s) => (
+      <ListRow href={s.url} external>
+        <Fragment slot="lead"><Icon name={iconFor[s.name] ?? 'mail'} size={18} /></Fragment>
+        {s.name}
+        <Fragment slot="meta">{s.handle} ↗</Fragment>
+      </ListRow>
+    ))
+  }
+</Base>
+
+<style>
+  .mail-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 28px;
+  }
+  .mail {
+    font-size: clamp(26px, 5vw, 38px);
+    letter-spacing: -0.02em;
+    word-break: break-all;
+  }
+  .local {
+    font-size: 16px;
+    margin: 14px 0 0;
+    min-height: 1.6em;
+  }
+</style>
+
+<script>
+  const el = document.getElementById('local-time');
+  if (el) {
+    const tz = el.dataset.tz ?? 'UTC';
+    const place = el.dataset.place ?? '';
+
+    const offsetMinutes = (timeZone: string, at: Date) => {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' }).formatToParts(at);
+      const name = parts.find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
+      const m = name.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+      if (!m) return 0;
+      return (m[1] === '-' ? -1 : 1) * (parseInt(m[2], 10) * 60 + parseInt(m[3] ?? '0', 10));
+    };
+    const hoursText = (h: number) => {
+      const whole = Math.floor(h);
+      const frac = h - whole;
+      const f: Record<string, string> = { '0.25': '¼', '0.5': '½', '0.75': '¾' };
+      const part = f[frac.toFixed(2)] ?? '';
+      return `${whole || ''}${part}` || '0';
+    };
+
+    try {
+      const now = new Date();
+      const mine = offsetMinutes(tz, now);
+      const yours = -now.getTimezoneOffset();
+      const diff = (mine - yours) / 60;
+      const time = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' })
+        .format(now)
+        .toLowerCase();
+      el.textContent =
+        diff === 0
+          ? `It's ${time} for me in ${place}, the same time as it is for you.`
+          : `It's ${time} for me in ${place}, ${hoursText(Math.abs(diff))} hours ${diff > 0 ? 'ahead of' : 'behind'} you.`;
+    } catch {}
+  }
+</script>

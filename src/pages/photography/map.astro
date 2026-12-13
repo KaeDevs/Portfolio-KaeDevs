@@ -1,0 +1,278 @@
+---
+import { feature } from 'topojson-client';
+import { geoNaturalEarth1, geoPath } from 'd3-geo';
+import land from 'world-atlas/land-110m.json';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { photos, places, slugify, fmtDate, fmtMonthYear } from '../../data/photos';
+
+// Draw the world once at build time: no map library is sent to the browser.
+const W = 960;
+const H = 500;
+const projection = geoNaturalEarth1().fitSize([W, H], { type: 'Sphere' } as any);
+const path = geoPath(projection);
+const landShape = feature(land as any, (land as any).objects.land);
+const landPath = path(landShape as any) ?? '';
+
+const byPlace = new Map<string, { name: string; slug: string; count: number; first: string; last: string; x: number; y: number }>();
+for (const p of photos) {
+  const entry = byPlace.get(p.place);
+  const pos = places[p.place];
+  if (!pos) continue;
+  const [x, y] = projection([pos.lng, pos.lat]) ?? [0, 0];
+  if (!entry) {
+    byPlace.set(p.place, { name: p.place, slug: slugify(p.place), count: 1, first: p.date, last: p.date, x, y });
+  } else {
+    entry.count++;
+    if (p.date < entry.first) entry.first = p.date;
+    if (p.date > entry.last) entry.last = p.date;
+  }
+}
+const list = [...byPlace.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+const range = (a: string, b: string) => {
+  const x = fmtMonthYear(a);
+  const y = fmtMonthYear(b);
+  return x === y ? x : `${x} – ${y}`;
+};
+---
+
+<Base title="Photography map" description="Where my photos were taken." wide>
+  <div class="page-head">
+    <h1>Photography</h1>
+    <p class="lede">Where these photos were taken. Pick a place to see its photos.</p>
+  </div>
+
+  <div class="views" role="group" aria-label="View">
+    <a href="/photography" aria-label="Grid view" title="Grid"><Icon name="grid" size={19} /></a>
+    <a href="/photography" aria-label="One per row" title="One per row"><Icon name="feed" size={19} /></a>
+    <a href="/photography/map" class="active" aria-label="Map view" title="Map" aria-current="page"><Icon name="map" size={19} /></a>
+  </div>
+
+  <div class="layout">
+    <svg class="map" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="World map with photo locations">
+      <path d={landPath} class="land"></path>
+      {
+        list.map((p) => (
+          <circle class="dot" cx={p.x} cy={p.y} r="5" data-place-btn={p.slug} tabindex="0" role="button" aria-label={p.name}>
+            <title>{p.name}</title>
+          </circle>
+        ))
+      }
+    </svg>
+
+    <div class="places">
+      <div class="ph-head">
+        <h2>Places</h2>
+        <span>{list.length} places, {photos.length} photos</span>
+      </div>
+      {
+        list.map((p) => (
+          <button type="button" class="place" data-place-btn={p.slug} aria-pressed="false">
+            <span class="pn">
+              {p.name}
+              <small>{range(p.first, p.last)}</small>
+            </span>
+            <span class="pc">{p.count}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <ul class="grid">
+    {
+      photos.map((p) => (
+        <li data-place={slugify(p.place)}>
+          <button
+            type="button"
+            class="ph"
+            data-photo
+            data-src={p.src}
+            data-title={p.title}
+            data-date={fmtDate(p.date)}
+            data-place={p.place}
+            data-exif={p.exif}
+            aria-label={`Open photo: ${p.title}`}
+          >
+            <img src={p.src} alt={p.title} width={p.w} height={p.h} loading="lazy" />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  <Lightbox />
+</Base>
+
+<style>
+  .views {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+    margin-top: -8px;
+  }
+  .views a {
+    color: var(--dim);
+    padding: 6px;
+    border-bottom: 1px solid transparent;
+    display: grid;
+    place-items: center;
+  }
+  .views a:hover,
+  .views a.active {
+    color: var(--fg);
+  }
+  .views a.active {
+    border-bottom-color: var(--fg);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 32px;
+    margin-top: 24px;
+    align-items: start;
+  }
+  .map {
+    width: 100%;
+    height: auto;
+    background: var(--band);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+  }
+  .land {
+    fill: var(--rule);
+    stroke: none;
+  }
+  .dot {
+    fill: var(--fg);
+    stroke: var(--band);
+    stroke-width: 2;
+    cursor: pointer;
+    transition: r 0.15s;
+    outline: none;
+  }
+  .dot:hover,
+  .dot:focus-visible,
+  .dot.on {
+    r: 8;
+  }
+  .ph-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 10px;
+  }
+  .ph-head h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 400;
+    font-style: italic;
+  }
+  .ph-head span {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .place {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    color: var(--fg);
+    font: inherit;
+    font-size: 18px;
+    text-align: left;
+    padding: 12px 0;
+    cursor: pointer;
+  }
+  .place small {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .place .pc {
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .place:hover .pn,
+  .place[aria-pressed='true'] .pn {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  .place[aria-pressed='true'] .pc {
+    color: var(--fg);
+  }
+  .grid {
+    list-style: none;
+    padding: 0;
+    margin: 40px 0 0;
+    column-count: 4;
+    column-gap: 10px;
+  }
+  .grid li {
+    break-inside: avoid;
+    margin: 0 0 10px;
+  }
+  .grid li[hidden] {
+    display: none;
+  }
+  .ph {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+  .ph img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .grid {
+      column-count: 2;
+    }
+  }
+</style>
+
+<script>
+  const btns = document.querySelectorAll<HTMLElement>('[data-place-btn]');
+  const items = document.querySelectorAll<HTMLElement>('.grid li');
+  let current = '';
+
+  function select(slug: string) {
+    current = current === slug ? '' : slug;
+    btns.forEach((b) => {
+      const on = !!current && b.dataset.placeBtn === current;
+      if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(on));
+      else b.classList.toggle('on', on);
+    });
+    items.forEach((li) => {
+      li.hidden = !!current && li.dataset.place !== current;
+    });
+    history.replaceState(null, '', current ? `#${current}` : location.pathname);
+  }
+
+  btns.forEach((b) => {
+    b.addEventListener('click', () => select(b.dataset.placeBtn ?? ''));
+    b.addEventListener('keydown', (e) => {
+      if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') {
+        e.preventDefault();
+        select(b.dataset.placeBtn ?? '');
+      }
+    });
+  });
+
+  const fromHash = location.hash.slice(1);
+  if (fromHash) select(fromHash);
+</script>

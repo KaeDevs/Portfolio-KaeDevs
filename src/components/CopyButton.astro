@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  text: string;
+  label?: string;
+}
+const { text, label = 'Copy' } = Astro.props;
+---
+
+<button type="button" class="pill copy-btn" data-copy={text}>
+  <span class="idle"><Icon name="copy" size={15} /></span>
+  <span class="done"><Icon name="check" size={15} /></span>
+  <span class="txt">{label}</span>
+</button>
+
+<style>
+  .done {
+    display: none;
+  }
+  .copy-btn.ok .idle {
+    display: none;
+  }
+  .copy-btn.ok .done {
+    display: inline-flex;
+  }
+  .idle,
+  .done {
+    display: inline-flex;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copy ?? '';
+      const label = btn.querySelector('.txt');
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const old = label?.textContent ?? 'Copy';
+      btn.classList.add('ok');
+      if (label) label.textContent = 'Copied';
+      setTimeout(() => {
+        btn.classList.remove('ok');
+        if (label) label.textContent = old;
+      }, 1600);
+    });
+  });
+</script>

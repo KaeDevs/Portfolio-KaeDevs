@@ -1,0 +1,87 @@
+---
+// One reusable row: content on the left, meta on the right, hairline underneath.
+// Optional `lead` slot (icon / year) and `sub` slot (muted second line).
+interface Props {
+  href?: string;
+  external?: boolean;
+  grid?: boolean; // 3-column archive layout: lead | main | meta
+}
+const { href, external = false, grid = false } = Astro.props;
+const Tag = href ? 'a' : 'div';
+const extra = external ? { target: '_blank', rel: 'noopener' } : {};
+---
+
+<Tag href={href} class:list={['row', { grid, link: !!href }]} {...extra}>
+  <span class="lead"><slot name="lead" /></span>
+  <span class="main">
+    <span class="title"><slot /></span>
+    <span class="sub"><slot name="sub" /></span>
+  </span>
+  <span class="meta"><slot name="meta" /></span>
+</Tag>
+
+<style>
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .row.grid {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .lead {
+    color: var(--dim);
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+  }
+  .lead:empty {
+    display: none;
+  }
+  .row.grid .lead {
+    display: block;
+  }
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .title {
+    transition: color 0.15s;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .sub:empty {
+    display: none;
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 16px;
+    white-space: nowrap;
+    margin-left: auto;
+  }
+  .row.link:hover .title {
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  .row.link:hover .meta {
+    color: var(--fg);
+  }
+  @media (max-width: 560px) {
+    .row.grid {
+      grid-template-columns: 48px 1fr auto;
+    }
+  }
+</style>

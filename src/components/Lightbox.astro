@@ -1,0 +1,181 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div class="lb" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button type="button" class="lb-close" id="lb-close" aria-label="Close"><Icon name="close" size={22} /></button>
+  <figure class="lb-fig"><img id="lb-img" alt="" /></figure>
+  <div class="lb-bar">
+    <div class="lb-info">
+      <em id="lb-title"></em>
+      <span id="lb-sub"></span>
+      <span id="lb-exif"></span>
+    </div>
+    <div class="lb-nav">
+      <button type="button" id="lb-prev" aria-label="Previous photo"><Icon name="left" size={20} /></button>
+      <span id="lb-count"></span>
+      <button type="button" id="lb-next" aria-label="Next photo"><Icon name="right" size={20} /></button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .lb {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(8, 8, 8, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #ecece8;
+    display: flex;
+    flex-direction: column;
+  }
+  .lb[hidden] {
+    display: none;
+  }
+  .lb-fig {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 56px 24px 8px;
+    display: grid;
+    place-items: center;
+  }
+  .lb-fig img {
+    max-width: 100%;
+    max-height: calc(100vh - 190px);
+    max-height: calc(100dvh - 190px);
+    object-fit: contain;
+    border-radius: 4px;
+  }
+  .lb-close {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    padding: 8px;
+    opacity: 0.8;
+  }
+  .lb-close:hover {
+    opacity: 1;
+  }
+  .lb-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 12px 28px 24px;
+    font-size: 15px;
+  }
+  .lb-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.4;
+    min-width: 0;
+  }
+  .lb-info em {
+    font-size: 19px;
+  }
+  .lb-info span {
+    opacity: 0.65;
+  }
+  .lb-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0.9;
+    white-space: nowrap;
+  }
+  .lb-nav button {
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    color: inherit;
+    cursor: pointer;
+  }
+  .lb-nav button:hover {
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+  @media (max-width: 640px) {
+    .lb-bar {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 10px 18px 18px;
+    }
+    .lb-nav {
+      justify-content: flex-end;
+    }
+  }
+</style>
+
+<script>
+  const lb = document.getElementById('lightbox') as HTMLElement;
+  const img = document.getElementById('lb-img') as HTMLImageElement;
+  const tTitle = document.getElementById('lb-title')!;
+  const tSub = document.getElementById('lb-sub')!;
+  const tExif = document.getElementById('lb-exif')!;
+  const tCount = document.getElementById('lb-count')!;
+  const closeBtn = document.getElementById('lb-close') as HTMLButtonElement;
+
+  let items: HTMLElement[] = [];
+  let index = 0;
+  let opener: HTMLElement | null = null;
+
+  const visibleItems = () =>
+    Array.from(document.querySelectorAll<HTMLElement>('[data-photo]')).filter((el) => !el.closest('[hidden]'));
+
+  function show(i: number) {
+    index = (i + items.length) % items.length;
+    const d = items[index].dataset;
+    img.src = d.src ?? '';
+    img.alt = d.title ?? '';
+    tTitle.textContent = d.title ?? '';
+    tSub.textContent = [d.date, d.place].filter(Boolean).join(' · ');
+    tExif.textContent = d.exif ?? '';
+    tCount.textContent = `${index + 1} / ${items.length}`;
+  }
+
+  function open(el: HTMLElement) {
+    items = visibleItems();
+    const i = items.indexOf(el);
+    if (i < 0) return;
+    opener = el;
+    show(i);
+    lb.hidden = false;
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+
+  function close() {
+    lb.hidden = true;
+    document.body.style.overflow = '';
+    img.removeAttribute('src');
+    opener?.focus();
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-photo]');
+    if (t) open(t);
+  });
+  closeBtn.addEventListener('click', close);
+  document.getElementById('lb-prev')!.addEventListener('click', () => show(index - 1));
+  document.getElementById('lb-next')!.addEventListener('click', () => show(index + 1));
+  lb.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t === lb || t.classList.contains('lb-fig')) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(index - 1);
+    else if (e.key === 'ArrowRight') show(index + 1);
+  });
+</script>

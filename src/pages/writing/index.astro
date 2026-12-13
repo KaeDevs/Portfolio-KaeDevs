@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import ListRow from '../../components/ListRow.astro';
+import { SITE } from '../../config';
+import { getPosts, shortDate } from '../../lib/posts';
+
+const posts = await getPosts();
+const since = posts.length ? posts[posts.length - 1].data.date.getUTCFullYear() : new Date().getFullYear();
+---
+
+<Base title="Writing" description={`Essays and notes by ${SITE.name}.`}>
+  <div class="page-head">
+    <h1>Writing</h1>
+    <p class="lede">
+      Essays and notes on the things I'm thinking about.
+    </p>
+    {
+      SITE.subscribeUrl && (
+        <p>
+          <a class="pill" href={SITE.subscribeUrl}>Subscribe by email</a>
+        </p>
+      )
+    }
+  </div>
+
+  <SectionHeader label="Archive" descriptor={`${posts.length} post${posts.length === 1 ? '' : 's'} since ${since}`} />
+  {
+    posts.map((p, i) => {
+      const year = p.data.date.getUTCFullYear();
+      const showYear = i === 0 || posts[i - 1].data.date.getUTCFullYear() !== year;
+      return (
+        <ListRow href={`/writing/${p.id}`} grid>
+          <Fragment slot="lead">{showYear ? year : ''}</Fragment>
+          {p.data.title}
+          <Fragment slot="meta">{shortDate(p.data.date)}</Fragment>
+        </ListRow>
+      );
+    })
+  }
+  {posts.length === 0 && <p class="muted">No posts yet.</p>}
+</Base>

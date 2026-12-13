@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import ListRow from '../components/ListRow.astro';
+import { SITE } from '../config';
+import { getPosts } from '../lib/posts';
+import { work } from '../data/projects';
+
+const posts = (await getPosts()).slice(0, 5);
+const initial = SITE.name.trim().charAt(0).toUpperCase();
+---
+
+<Base>
+  <section class="hero">
+    <span class="avatar" aria-hidden="true">
+      {SITE.avatar ? <img src={SITE.avatar} alt="" /> : initial}
+    </span>
+    <h1>{SITE.name}</h1>
+  </section>
+
+  <div class="prose bio">
+    <p>
+      Hi, I'm {SITE.name}. This paragraph is where you say who you are and what you care about, in your own words.
+      Mention what you're working on right now, and link to it.
+    </p>
+    <p>
+      Here you can add a bit of background: where you studied, what you've worked on, or what you're learning.
+      Keep it honest and specific, since it's the part people remember.
+    </p>
+    <p>
+      Outside of that, I enjoy <a href="/photography">photography</a>, and I'm starting to <a href="/writing">write</a>
+      about the ideas I keep coming back to. Add your other hobbies here as they grow into pages of their own.
+    </p>
+  </div>
+
+  <SectionHeader label="Writing" href="/writing" linkText="All posts →" />
+  {
+    posts.map((p) => (
+      <ListRow href={`/writing/${p.id}`}>
+        {p.data.title}
+        <Fragment slot="meta">{p.data.date.getUTCFullYear()}</Fragment>
+      </ListRow>
+    ))
+  }
+  {posts.length === 0 && <p class="muted">Nothing here yet.</p>}
+
+  <SectionHeader label="Work" href="/projects" linkText="Projects & work →" />
+  {
+    work.map((w) => (
+      <ListRow href={w.url} external>
+        <Fragment slot="lead"><span class="logo">{w.org.charAt(0)}</span></Fragment>
+        <b>{w.org}</b> <span class="muted role">{w.role}</span>
+        <Fragment slot="meta">{w.dates}</Fragment>
+      </ListRow>
+    ))
+  }
+</Base>
+
+<style>
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 56px 0 28px;
+  }
+  .avatar {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: var(--pill-bg);
+    border: 1px solid var(--rule);
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    overflow: hidden;
+    flex: none;
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .bio {
+    color: var(--muted);
+  }
+  .bio :global(a) {
+    color: var(--fg);
+  }
+  .logo {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--pill-bg);
+    border: 1px solid var(--rule);
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .role {
+    font-size: 17px;
+  }
+  @media (max-width: 560px) {
+    .role {
+      display: none;
+    }
+  }
+</style>

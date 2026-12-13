@@ -1,0 +1,248 @@
+---
+import { photos, categories, slugify, fmtDate } from '../data/photos';
+import { SITE } from '../config';
+import Icon from './Icon.astro';
+import Lightbox from './Lightbox.astro';
+
+interface Props {
+  active?: string;
+}
+const { active } = Astro.props;
+const list = active ? photos.filter((p) => p.categories.includes(active)) : photos;
+const activeCat = categories.find((c) => c.slug === active);
+const last = categories.length - 1;
+---
+
+<div class="head">
+  <p class="lede intro">
+    I take photos of
+    {
+      categories.map((c, i) => (
+        <>
+          <a href={`/photography/${c.slug}`} class:list={['u', { on: c.slug === active, off: active && c.slug !== active }]}>{c.label}</a>{i < last - 1 ? ', ' : i === last - 1 ? ', and ' : '.'}
+        </>
+      ))
+    }
+    {activeCat ? ` ${activeCat.text} ` : ' '}
+    {
+      activeCat && (
+        <span class="clear">
+          (<a class="u" href="/photography">show every photo</a>)
+        </span>
+      )
+    }
+  </p>
+  <div class="views" role="group" aria-label="View">
+    <button type="button" data-view-btn="grid" aria-label="Grid view" title="Grid"><Icon name="grid" size={19} /></button>
+    <button type="button" data-view-btn="feed" aria-label="One per row" title="One per row"><Icon name="feed" size={19} /></button>
+    <a href="/photography/map" aria-label="Map view" title="Map"><Icon name="map" size={19} /></a>
+  </div>
+</div>
+
+<ul class="gallery" data-gallery data-view="grid">
+  {
+    list.map((p) => (
+      <li>
+        <button
+          type="button"
+          class="ph"
+          data-photo
+          data-src={p.src}
+          data-title={p.title}
+          data-date={fmtDate(p.date)}
+          data-place={p.place}
+          data-exif={p.exif}
+          aria-label={`Open photo: ${p.title}`}
+        >
+          <img src={p.src} alt={p.title} width={p.w} height={p.h} loading="lazy" />
+        </button>
+        <div class="cap">
+          <h3>{p.title}</h3>
+          <a class="u" href={`/photography/map#${slugify(p.place)}`}>{p.place}</a>
+          <span>{fmtDate(p.date)}</span>
+          <span class="exif">{p.exif}</span>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<p class="license muted">
+  © {new Date().getFullYear()} {SITE.name}. Free to share with credit, see
+  <a class="u" href="/photography/license">how to use or license them</a>.
+</p>
+
+<Lightbox />
+
+<style>
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 32px;
+  }
+  .intro {
+    max-width: 640px;
+    margin-top: 20px;
+  }
+  .intro a.on {
+    color: var(--fg);
+  }
+  .intro a.off {
+    color: var(--muted);
+  }
+  .clear {
+    font-size: 17px;
+  }
+  .views {
+    display: flex;
+    gap: 6px;
+    margin-top: 24px;
+    flex: none;
+  }
+  .views button,
+  .views a {
+    background: none;
+    border: 0;
+    color: var(--dim);
+    cursor: pointer;
+    padding: 6px;
+    border-bottom: 1px solid transparent;
+    display: grid;
+    place-items: center;
+  }
+  .views button:hover,
+  .views a:hover {
+    color: var(--fg);
+  }
+  .views button.active {
+    color: var(--fg);
+    border-bottom-color: var(--fg);
+  }
+
+  .gallery {
+    list-style: none;
+    padding: 0;
+    margin: 36px 0 0;
+    column-count: 4;
+    column-gap: 10px;
+  }
+  .gallery li {
+    break-inside: avoid;
+    margin: 0 0 10px;
+  }
+  .ph {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .ph img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    transition: opacity 0.2s, transform 0.4s;
+  }
+  .ph:hover img {
+    opacity: 0.88;
+    transform: scale(1.015);
+  }
+  .cap {
+    display: none;
+  }
+
+  .gallery[data-view='feed'] {
+    column-count: 1;
+  }
+  .gallery[data-view='feed'] li {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 64px;
+    align-items: flex-start;
+  }
+  .gallery[data-view='feed'] .ph {
+    flex: none;
+    width: min(780px, 70%);
+  }
+  .gallery[data-view='feed'] .cap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 16px;
+    color: var(--muted);
+    padding-top: 4px;
+    min-width: 0;
+  }
+  .cap h3 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--fg);
+  }
+  .exif {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--dim);
+    font-family: var(--mono);
+    line-height: 1.5;
+  }
+  .license {
+    margin-top: 40px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 960px) {
+    .gallery {
+      column-count: 3;
+    }
+  }
+  @media (max-width: 680px) {
+    .gallery {
+      column-count: 2;
+    }
+    .head {
+      flex-direction: column;
+      gap: 0;
+    }
+    .views {
+      margin-top: 12px;
+    }
+    .gallery[data-view='feed'] {
+      column-count: 1;
+    }
+    .gallery[data-view='feed'] li {
+      flex-direction: column;
+      gap: 14px;
+    }
+    .gallery[data-view='feed'] .ph {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-view-btn]');
+  function setView(view: string, save = true) {
+    if (!gallery) return;
+    gallery.dataset.view = view;
+    buttons.forEach((b) => b.classList.toggle('active', b.dataset.viewBtn === view));
+    if (save) {
+      try {
+        localStorage.setItem('photoView', view);
+      } catch {}
+    }
+  }
+  let saved = 'grid';
+  try {
+    saved = localStorage.getItem('photoView') === 'feed' ? 'feed' : 'grid';
+  } catch {}
+  setView(saved, false);
+  buttons.forEach((b) => b.addEventListener('click', () => setView(b.dataset.viewBtn ?? 'grid')));
+</script>

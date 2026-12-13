@@ -1,0 +1,45 @@
+---
+interface Props {
+  label: string;
+  descriptor?: string;
+  href?: string;
+  linkText?: string;
+}
+const { label, descriptor, href, linkText } = Astro.props;
+---
+
+<div class="section-header">
+  <h2>{label}</h2>
+  {
+    href && linkText ? (
+      <a href={href} class="desc link">{linkText}</a>
+    ) : (
+      descriptor && <span class="desc">{descriptor}</span>
+    )
+  }
+</div>
+
+<style>
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 10px;
+    margin: 56px 0 0;
+  }
+  h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 400;
+    font-style: italic;
+  }
+  .desc {
+    color: var(--muted);
+    font-size: 16px;
+    text-decoration: none;
+  }
+  .link:hover {
+    color: var(--fg);
+  }
+</style>

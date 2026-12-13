@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import ListRow from '../components/ListRow.astro';
+import { projects, work, press } from '../data/projects';
+---
+
+<Base title="Projects & work" description="Things I've built, places I've worked, and where I've been featured.">
+  <div class="page-head">
+    <h1>Projects & Work</h1>
+    <p class="lede">Side builds, the places I've worked, and anything written or recorded about it.</p>
+  </div>
+
+  <SectionHeader label="Projects" descriptor="Small things I've built" />
+  {
+    projects.map((p) => (
+      <ListRow href={p.url} external>
+        <Fragment slot="lead"><span class="icon">{p.name.charAt(0)}</span></Fragment>
+        {p.name} <span class="muted when">{p.date}</span>
+        <Fragment slot="sub">{p.blurb}</Fragment>
+        <Fragment slot="meta">{p.domain} ↗</Fragment>
+      </ListRow>
+    ))
+  }
+
+  <SectionHeader label="Work" descriptor="Where I've spent my time" />
+  {
+    work.map((w) => (
+      <ListRow href={w.url} external>
+        <Fragment slot="lead"><span class="icon sm">{w.org.charAt(0)}</span></Fragment>
+        <b>{w.org}</b> <span class="muted role">{w.role}</span>
+        <Fragment slot="meta">{w.dates} ›</Fragment>
+      </ListRow>
+    ))
+  }
+
+  <SectionHeader label="Talks & press" descriptor="Interviews, podcasts, mentions" />
+  {
+    press.map((p) => (
+      <ListRow href={p.url} external>
+        <b>{p.title}</b>
+        <Fragment slot="sub">{p.source}</Fragment>
+        <Fragment slot="meta">{p.date}</Fragment>
+      </ListRow>
+    ))
+  }
+</Base>
+
+<style>
+  .icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--pill-bg);
+    border: 1px solid var(--rule);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    color: var(--muted);
+  }
+  .icon.sm {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    font-size: 14px;
+  }
+  .when {
+    font-size: 16px;
+    margin-left: 6px;
+  }
+  .role {
+    font-size: 17px;
+  }
+</style>

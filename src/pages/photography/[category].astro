@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import PhotoGallery from '../../components/PhotoGallery.astro';
+import { categories } from '../../data/photos';
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { category: c.slug }, props: { cat: c } }));
+}
+const { cat } = Astro.props;
+const title = cat.label.charAt(0).toUpperCase() + cat.label.slice(1);
+---
+
+<Base title={`${title} photography`} description={cat.text} wide>
+  <div class="page-head"><h1>Photography</h1></div>
+  <PhotoGallery active={cat.slug} />
+</Base>

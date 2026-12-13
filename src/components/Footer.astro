@@ -1,0 +1,83 @@
+---
+import { SITE } from '../config';
+import Icon from './Icon.astro';
+
+const iconFor: Record<string, string> = { X: 'x', GitHub: 'github', LinkedIn: 'linkedin' };
+---
+
+<footer class="site-footer">
+  <div class="col wide inner">
+    <div class="left">
+      <div class="brand"><b>{SITE.wordmarkBold}</b><span>{SITE.wordmarkLight}</span></div>
+      <a class="u mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <div class="social">
+        {
+          SITE.social.map((s) => (
+            <a href={s.url} aria-label={s.name} rel="me noopener" target="_blank">
+              <Icon name={iconFor[s.name] ?? 'mail'} size={18} />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+    <div class="right">
+      {SITE.subscribeUrl && <a href={SITE.subscribeUrl}>Subscribe</a>}
+      <a href="/feed.xml">RSS</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 96px;
+    background: var(--band);
+    border-top: 1px solid var(--rule);
+  }
+  .inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    padding-top: 40px;
+    padding-bottom: 48px;
+    font-size: 17px;
+  }
+  .left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand b {
+    font-weight: 700;
+  }
+  .brand span {
+    font-weight: 300;
+    color: var(--muted);
+  }
+  .mail {
+    color: var(--muted);
+  }
+  .social {
+    display: flex;
+    gap: 16px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .social a:hover {
+    color: var(--fg);
+  }
+  .right {
+    display: flex;
+    gap: 22px;
+    color: var(--muted);
+  }
+  .right a {
+    text-decoration: none;
+  }
+  .right a:hover {
+    color: var(--fg);
+  }
+</style>

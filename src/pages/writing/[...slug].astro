@@ -1,0 +1,74 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts, longDate, readingMinutes } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, subtitle, date, discussionUrl } = post.data;
+---
+
+<Base title={title} description={subtitle}>
+  <article>
+    <p class="back"><a href="/writing">← Writing</a></p>
+    <h1>{title}</h1>
+    {subtitle && <p class="subtitle">{subtitle}</p>}
+    <p class="meta">
+      <span class="dash"></span>
+      <time datetime={date.toISOString()}>{longDate(date)}</time>
+      <span>·</span>
+      <span>{readingMinutes(post.body)} minute read</span>
+      {
+        discussionUrl && (
+          <>
+            <span>·</span>
+            <a class="u" href={discussionUrl} rel="noopener">Join the discussion</a>
+          </>
+        )
+      }
+    </p>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  article {
+    padding-top: 40px;
+  }
+  .back {
+    margin: 0 0 28px;
+    font-size: 17px;
+  }
+  .back a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .back a:hover {
+    color: var(--fg);
+  }
+  .subtitle {
+    font-style: italic;
+    color: var(--muted);
+    margin: 14px 0 0;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 16px;
+    margin: 24px 0 40px;
+  }
+  .dash {
+    width: 16px;
+    border-top: 1px solid var(--muted);
+  }
+</style>

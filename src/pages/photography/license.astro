@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import CopyButton from '../../components/CopyButton.astro';
+import { SITE } from '../../config';
+
+// Placeholder licence text. Decide what you actually want, then edit this page to match.
+const credit = `Photo by ${SITE.name} (${SITE.wordmarkBold}${SITE.wordmarkLight})`;
+---
+
+<Base title="Using my photos" description="How you can share or license the photos on this site.">
+  <p class="back"><a href="/photography">← Photography</a></p>
+  <div class="page-head" style="padding-top: 16px;">
+    <h1>Using my photos</h1>
+    <p class="lede">Sharing with credit is welcome. This page explains what that means. (Placeholder text: edit it to match your own terms.)</p>
+  </div>
+
+  <div class="prose">
+    <SectionHeader label="Sharing" descriptor="What's fine without asking" />
+    <p>
+      Personal use is fine: social posts, wallpapers, personal blogs, school projects. Please give credit, and don't
+      claim the photo as your own.
+    </p>
+    <div class="credit">
+      <div>
+        <small>Credit</small>
+        <div>{credit}</div>
+      </div>
+      <CopyButton text={credit} />
+    </div>
+
+    <SectionHeader label="Credit" descriptor="How to give it" />
+    <p>Link my name to this site where you can, and mention where the photo came from.</p>
+
+    <SectionHeader label="Commercial use" descriptor="Needs a separate licence" />
+    <p>
+      Ads, products, paid publications and anything that earns money need permission first. Email
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with the photo, where it will appear and for how long.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .back {
+    margin: 40px 0 0;
+    font-size: 17px;
+  }
+  .back a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .back a:hover {
+    color: var(--fg);
+  }
+  .credit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 8px 0 0;
+    font-size: 17px;
+  }
+  .credit small {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+</style>
